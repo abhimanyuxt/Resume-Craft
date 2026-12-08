@@ -1,5 +1,6 @@
 
 import streamlit as st
+from pdf_generator import create_pdf
 st.set_page_config(
     page_title="ResumeCraft",
     page_icon="📄",
@@ -364,3 +365,98 @@ if st.session_state.show_resume:
     if st.button("Clear Resume Preview"):
         st.session_state.show_resume = False
         st.rerun()
+
+
+# ---------------- PDF GENERATION ----------------
+
+st.divider()
+st.header("Download Your Resume")
+
+if st.button("Generate PDF", use_container_width=True):
+
+    if not Name or not Family_Name or not Professional_Title or not Email:
+        st.error("Please fill in your required information.")
+
+    else:
+
+        # Collect education
+        education_data = {
+            "qualification": Highest_Qualification,
+            "college": College_Name,
+            "degree": Degree,
+            "start_date": str(Start_y),
+            "end_date": str(end_date) if end_date else "Currently Studying"
+        }
+
+        # Collect work experience
+        experience_data = []
+
+        for i in range(st.session_state.work_count):
+
+            experience_data.append({
+                "company": st.session_state.get(f"company_{i}", ""),
+                "position": st.session_state.get(f"position_{i}", ""),
+                "employment_type": st.session_state.get(f"type_{i}", ""),
+                "description": st.session_state.get(f"description_{i}", ""),
+                "start_date": str(st.session_state.get(f"start_date_{i}", "")),
+                "end_date": str(st.session_state.get(f"end_date_{i}", "")),
+                "currently_working": st.session_state.get(f"current_{i}", False)
+            })
+
+        # Collect projects
+        projects_data = []
+
+        for i in range(st.session_state.project_count):
+
+            projects_data.append({
+                "name": st.session_state.get(f"project_{i}", ""),
+                "technologies": st.session_state.get(f"tech_used_{i}", ""),
+                "url": st.session_state.get(f"project_url_{i}", ""),
+                "description": st.session_state.get(f"project_description_{i}", "")
+            })
+
+        # Main resume dictionary
+        resume_data = {
+
+            "name": f"{Name} {Family_Name}",
+            "professional_title": Professional_Title,
+            "email": Email,
+            "phone": Phone,
+            "linkedin": Linkedin,
+            "summary": Professional_summary,
+
+            "education": education_data,
+
+            "experience": [
+                exp for exp in experience_data
+                if exp["company"] or exp["position"]
+            ],
+
+            "projects": [
+                project for project in projects_data
+                if project["name"]
+            ],
+
+            "technical_skills": Tech,
+            "soft_skills": Soft,
+            "additional_skills": add
+        }
+
+        # Generate PDF
+        try:
+
+            pdf_bytes = create_pdf(resume_data)
+
+            st.success("Your resume is ready!")
+
+            st.download_button(
+                label="⬇️ Download Resume PDF",
+                data=pdf_bytes,
+                file_name=f"{Name}_Resume.pdf",
+                mime="application/pdf",
+                use_container_width=True
+            )
+
+        except Exception as e:
+
+            st.error(f"PDF generation failed: {e}")
