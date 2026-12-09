@@ -1,7 +1,7 @@
 
 import streamlit as st
 from pdf_generator import create_pdf
-from ai_helper import generate_summary
+
 
 
 # ---------------- PAGE CONFIG ----------------
